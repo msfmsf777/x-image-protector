@@ -1,221 +1,357 @@
 /**
  * Anti-AI-X Content Script
- * Phase 2: Composer UI Injection & State Management
+ * Phase 3: Shield Icon & Stub Workflow
  */
 
 (async () => {
   const srcStorage = chrome.runtime.getURL('shared/storage.js');
   const srcI18n = chrome.runtime.getURL('shared/i18n.js');
 
-  const LOGO_SVG = `data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgdmlld0JveD0iMCAwIDEyOCAxMjgiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIyMCIgZmlsbD0iIzQyODVmNCIvPjxwYXRoIGQ9Ik02NCAyMEwyMCA0MFY3MEMyMCA5NSA2NCAxMTAgNjQgMTEwQzY0IDExMCAxMDggOTUgMTA4IDcwVjQwTDY0IDIwWiIgZmlsbD0id2hpdGUiLz48dGV4dCB4PSI2NCIgeT0iODUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSI2MCIgZmlsbD0iIzQyODVmNCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+WDwvdGV4dD48L3N2Zz4=`;
+  // Shield Icon SVG - Filled, X Blue style
+  const SHIELD_SVG = `
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 1L3 5V11C3 16.55 6.4 21.74 11 23H13C17.6 21.74 21 16.55 21 11V5L12 1Z" fill="currentColor"/>
+        <path d="M12 6C13.66 6 15 7.34 15 9C15 10.66 13.66 12 12 12C10.34 12 9 10.66 9 9C9 7.34 10.34 6 12 6ZM12 18C9.33 18 7 16.99 7 15.2C7 13.57 9.33 13 12 13C14.67 13 17 13.57 17 15.2C17 16.99 14.67 18 12 18Z" fill="white"/>
+      </svg>
+    `;
 
   const { getSettings, setSettings, subscribeSettings, DEFAULT_SETTINGS } = await import(srcStorage);
-  const { initI18n, t } = await import(srcI18n);
+  // Added setLocalLanguage to imports
+  const { initI18n, t, setLocalLanguage } = await import(srcI18n);
 
   const LOG_PREFIX = '[AntiAI-X]';
+  // Robust selector for all "Post/Reply/Quote" buttons
   const TESTID_SELECTOR = '[data-testid="tweetButtonInline"], [data-testid="tweetButton"]';
 
+  // UI Constants
+  const RING_SIZE = 34; // Reduced from 40
+  const RING_RADIUS = 15; // Fitting inside 34px
+  const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
   const STYLES = `
-      .anti-ai-toolbar-host {
-        display: inline-flex;
-        align-items: center;
-        margin-right: 12px;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        color: #0f1419;
+        .anti-ai-shield-host {
+          display: inline-flex;
+          align-items: center;
+          margin-right: 8px; /* Slightly tighter spacing */
+          position: relative;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+          z-index: 90; 
+        }
+  
+        .wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .shield-btn {
+          width: ${RING_SIZE}px;
+          height: ${RING_SIZE}px;
+          border-radius: 50%;
+          border: none;
+          background: rgba(0, 0, 0, 0);
+          color: #1d9bf0; /* Text color for currentColor */
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: relative;
+          transition: transform 0.1s;
+          padding: 0;
+        }
+        .shield-btn:hover {
+          transform: scale(1.05);
+        }
+        .shield-btn:active {
+          transform: scale(0.95);
+        }
+        
+        .shield-icon {
+          width: 20px;
+          height: 20px;
+          color: inherit;
+          z-index: 2;
+          display: flex;
+        }
+        .shield-icon svg { width: 100%; height: 100%; }
+  
+        /* Progress Ring */
+        .progress-ring {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: ${RING_SIZE}px;
+          height: ${RING_SIZE}px;
+          transform: rotate(-90deg);
+          pointer-events: none;
+        }
+        .progress-ring__circle {
+          transition: stroke-dashoffset 0.3s;
+          transform-origin: 50% 50%;
+          stroke: #1d9bf0; 
+        }
+        
+        /* Tooltip */
+        .tooltip {
+            position: absolute;
+            background: #000;
+            color: #fff;
+            padding: 4px 8px;
+            font-size: 11px;
+            border-radius: 4px;
+            bottom: 115%;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        /* Fix: Hover wrapper triggers tooltip opacity */
+        .wrapper:hover .tooltip {
+            opacity: 1;
+        }
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -4px;
+            border-width: 4px;
+            border-style: solid;
+            border-color: #000 transparent transparent transparent;
+        }
+  
+        /* Dark mode adj */
+        @media (prefers-color-scheme: dark) {
+            .shield-btn { color: #1d9bf0; /* Keep blue even in dark mode for identity */ }
+            .tooltip { background: #333; }
+            .tooltip::after { border-color: #333 transparent transparent transparent; }
+        }
+    `;
+
+  // --- State & Queue Classes ---
+
+  class QueueItem {
+    constructor(file) {
+      this.file = file;
+      this.status = 'pending'; // pending, processing, done
+    }
+  }
+
+  class ComposerShield {
+    constructor(hostContainer, composerBtn) {
+      this.hostContainer = hostContainer;
+      this.composerBtn = composerBtn;
+      this.queue = [];
+      this.isProcessing = false;
+      this.fileInput = null;
+
+      // Settings snapshot for the stub logic
+      this.currentSettings = { ...state.settings };
+
+      this.ui = this.buildUI();
+      this.updateTooltip(t('clickToConvert'));
+    }
+
+    buildUI() {
+      const shadow = this.hostContainer.attachShadow({ mode: 'open' });
+      shadow.innerHTML = `
+            <style>${STYLES}</style>
+            <div class="wrapper">
+                <button class="shield-btn" id="shield">
+                    <div class="shield-icon">${SHIELD_SVG}</div>
+                    <svg class="progress-ring" width="${RING_SIZE}" height="${RING_SIZE}">
+                        <circle
+                            class="progress-ring__circle"
+                            stroke-width="2.5"
+                            fill="transparent"
+                            r="${RING_RADIUS}"
+                            cx="${RING_SIZE / 2}"
+                            cy="${RING_SIZE / 2}"
+                            stroke-dasharray="${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}"
+                            stroke-dashoffset="${RING_CIRCUMFERENCE}"
+                        />
+                    </svg>
+                </button>
+                <div class="tooltip" id="tooltip"></div>
+            </div>
+            <!-- Hidden Input -->
+            <input type="file" id="file-picker" multiple accept="image/png, image/jpeg, image/jpg, image/webp" style="display: none;" />
+        `;
+
+      this.elements = {
+        shield: shadow.getElementById('shield'),
+        progressCircle: shadow.querySelector('.progress-ring__circle'),
+        tooltip: shadow.getElementById('tooltip'),
+        filePicker: shadow.getElementById('file-picker')
+      };
+
+      // Bind Events
+      this.elements.shield.addEventListener('click', () => this.elements.filePicker.click());
+      this.elements.filePicker.addEventListener('change', (e) => this.handleFileSelect(e));
+
+      return shadow;
+    }
+
+    updateTooltip(text) {
+      this.elements.tooltip.textContent = text;
+    }
+
+    refreshTooltip() {
+      if (!this.isProcessing && this.queue.length === 0) {
+        this.updateTooltip(t('clickToConvert'));
+      } else if (this.isProcessing) {
+        const doneNow = this.queue.filter(i => i.status === 'done').length;
+        const totalNum = this.queue.length;
+        const currentNum = doneNow + 1; // Approx for "converting X/Y"
+        const pct = Math.round((doneNow / totalNum) * 100);
+        const cappedPct = pct > 100 ? 100 : pct;
+
+        if (doneNow < totalNum) {
+          this.updateTooltip(`${t('converting')} ${doneNow}/${totalNum} (${cappedPct}%)`);
+        } else {
+          this.updateTooltip(t('processingComplete'));
+        }
+      }
+    }
+
+    setProgress(percent) {
+      const offset = RING_CIRCUMFERENCE - (percent / 100) * RING_CIRCUMFERENCE;
+      this.elements.progressCircle.style.strokeDashoffset = offset;
+    }
+
+    handleFileSelect(e) {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      // Filter images again just in case
+      const validFiles = files.filter(f => f.type.startsWith('image/'));
+      if (validFiles.length === 0) return;
+
+      console.log(`${LOG_PREFIX} Files selected`, validFiles);
+
+      // Reset input value so same files can be selected again
+      this.elements.filePicker.value = '';
+
+      // Add to queue
+      validFiles.forEach(f => this.queue.push(new QueueItem(f)));
+
+      this.processQueue();
+    }
+
+    async processQueue() {
+      if (this.isProcessing) return;
+      this.isProcessing = true;
+
+      console.log(`${LOG_PREFIX} Starting queue processing. Total: ${this.queue.length}`);
+
+      let total = this.queue.length;
+
+      while (true) {
+        const nextIdx = this.queue.findIndex(item => item.status === 'pending');
+        if (nextIdx === -1) break; // All done
+
+        const item = this.queue[nextIdx];
+        item.status = 'processing';
+
+        this.refreshTooltip(); // Update to "Converting..."
+        // Animate progress for current item? No, user wants total progress ring.
+        // We update ring based on "Done" items? Or linear?
+        // "reflecting total progress"
+
+        const doneSoFar = this.queue.filter(i => i.status === 'done').length;
+        const pctStart = Math.round((doneSoFar / total) * 100);
+        this.setProgress(pctStart);
+
+        // Stub Conversion
+        console.log(`${LOG_PREFIX} Stub converting: ${item.file.name} with settings`, this.currentSettings);
+        await new Promise(r => setTimeout(r, 800)); // slightly faster stub
+
+        // Handoff
+        await this.handoffToX(item.file);
+
+        item.status = 'done';
+
+        // Update after done
+        const doneAfter = this.queue.filter(i => i.status === 'done').length;
+        const pctEnd = Math.round((doneAfter / total) * 100);
+        this.setProgress(pctEnd);
+        this.refreshTooltip();
       }
 
-      .anti-ai-container {
-        position: relative;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(255,255,255, 0.85);
-        backdrop-filter: blur(4px);
-        padding: 3px 6px;
-        border-radius: 999px;
-        border: 1px solid rgba(0,0,0,0.1);
-        height: 24px;
-      }
-      @media (prefers-color-scheme: dark) {
-        .anti-ai-toolbar-host { color: #e7e9ea; }
-        .anti-ai-container { background: rgba(21,32,43, 0.85); border-color: rgba(255,255,255,0.2); }
-      }
-  
-      /* Toggle Switch */
-      .switch {
-        position: relative;
-        display: flex;
-        align-items: center;
-        width: 28px;
-        height: 16px;
-        margin: 0;
-      }
-      .switch input { opacity: 0; width: 0; height: 0; }
-      .slider {
-        position: absolute;
-        cursor: pointer;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background-color: #ccc;
-        transition: .4s;
-        border-radius: 34px;
-      }
-      .slider:before {
-        position: absolute;
-        content: "";
-        height: 12px;
-        width: 12px;
-        left: 2px;
-        bottom: 2px;
-        background-color: white;
-        transition: .4s;
-        border-radius: 50%;
-        background-image: url('${LOGO_SVG}');
-        background-size: cover;
-      }
-      input:checked + .slider { background-color: #1d9bf0; }
-      input:checked + .slider:before { transform: translateX(12px); }
-  
-      /* Settings Button */
-      .settings-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        font-size: 14px;
-        padding: 0;
-        margin: 0;
-        opacity: 0.6;
-        transition: opacity 0.2s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 16px; 
-        line-height: 1;
-      }
-      .settings-btn:hover { opacity: 1; }
-  
-      /* Dropdown - Positioning handled by classes */
-      .dropdown {
-        position: absolute;
-        right: 0;
-        width: 180px;
-        background: white;
-        border-radius: 12px;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.2);
-        padding: 10px;
-        z-index: 9999;
-        display: none;
-        flex-direction: column;
-        gap: 8px;
-        border: 1px solid #eee;
-        color: #0f1419;
-        font-size: 12px;
-        text-align: left;
-      }
-      
-      .dropdown.pos-up { bottom: 140%; top: auto; }
-      .dropdown.pos-down { top: 140%; bottom: auto; }
+      this.isProcessing = false;
+      this.updateTooltip(t('processingComplete'));
 
-      @media (prefers-color-scheme: dark) {
-        .dropdown {
-           background: #000;
-           border-color: #333;
-           color: #e7e9ea;
+      // Clear queue after a moment so user sees 100%
+      setTimeout(() => {
+        if (!this.isProcessing) {
+          this.queue = [];
+          this.setProgress(0);
+          this.updateTooltip(t('clickToConvert'));
+        }
+      }, 2000);
+    }
+
+    async handoffToX(file) {
+      // Robust search for X file input relative to the shield (composerBtn)
+      // Search strategy: Traverse up the DOM tree from composerBtn and look for fileInput
+      // at each level. Prefer the closest one (lowest in tree).
+
+      const findInput = (root) => root.querySelector('input[data-testid="fileInput"]');
+
+      let fileInput = null;
+      let current = this.composerBtn.parentElement;
+      let attempts = 0;
+      const MAX_LEVELS = 7; // Main feed composer might be quite high up
+
+      while (current && attempts < MAX_LEVELS) {
+        const input = findInput(current);
+        if (input) {
+          fileInput = input;
+          break;
+        }
+        current = current.parentElement;
+        attempts++;
+      }
+
+      if (!fileInput) {
+        // Last resort fallback: Check for any open modal/dialog first
+        const modal = document.querySelector('[role="dialog"]');
+        if (modal) {
+          fileInput = findInput(modal);
         }
       }
 
-      .dropdown.visible { display: flex; }
-      
-      .row { display: flex; flex-direction: column; gap: 4px; }
-      .label-row { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 11px; }
-
-      .label-left { display: flex; align-items: center; gap: 4px; }
-      .label-right { display: flex; align-items: center; gap: 6px; }
-
-      .val { color: #1d9bf0; }
-      
-      input[type=range] { width: 100%; margin: 4px 0 0 0; cursor: pointer; }
-      select { width: 100%; padding: 4px; border: 1px solid #ddd; border-radius: 4px; background: transparent; color: inherit; }
-      
-      .limit-row { flex-direction: row; justify-content: space-between; align-items: center; }
-      .limit-label { font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-
-      /* Tooltip */
-      .tooltip {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        margin-left: 2px;
-      }
-      .info-icon {
-        width: 12px;
-        height: 12px;
-        background-color: #ccc;
-        color: white;
-        border-radius: 50%;
-        font-size: 9px;
-        font-weight: bold;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: help;
-        font-family: serif;
-      }
-      .tooltip .tooltip-text {
-        visibility: hidden;
-        width: 150px;
-        background-color: #555;
-        color: #fff;
-        text-align: center;
-        border-radius: 6px;
-        padding: 6px;
-        position: absolute;
-        z-index: 10;
-        bottom: 135%; 
-        left: 50%;
-        margin-left: -75px;
-        opacity: 0;
-        transition: opacity 0.2s;
-        font-size: 10px;
-        font-weight: normal;
-        pointer-events: none;
-      }
-      .tooltip .tooltip-text::after {
-        content: "";
-        position: absolute;
-        top: 100%;
-        left: 50%;
-        margin-left: -4px;
-        border-width: 4px;
-        border-style: solid;
-        border-color: #555 transparent transparent transparent;
-      }
-      .tooltip:hover .tooltip-text {
-        visibility: visible;
-        opacity: 1;
+      if (!fileInput) {
+        console.error(`${LOG_PREFIX} Failed to find X input after ${attempts} levels.`);
+        return;
       }
 
-      /* Reset Button */
-      .reset-btn {
-        font-size: 9px;
-        color: #888;
-        background: none;
-        border: 1px solid #ddd;
-        border-radius: 3px;
-        padding: 1px 4px;
-        cursor: pointer;
-        display: none; 
-      }
-      .reset-btn:hover {
-        background: #eee;
-        color: #555;
-      }
-    `;
+      console.log(`${LOG_PREFIX} Handoff: Handing ${file.name} to input found at level ${attempts}`, fileInput);
 
-  // --- State Manager (Modified to use persistent global toolbarEnabled) ---
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      fileInput.files = dt.files;
+
+      const event = new Event('change', { bubbles: true });
+      fileInput.dispatchEvent(event);
+
+      console.log(`${LOG_PREFIX} Handoff complete for ${file.name}`);
+    }
+
+    destroy() {
+      this.hostContainer.remove();
+    }
+  }
+
+  // --- State Manager ---
   class StateMgr {
     constructor() {
       this.globalEnabled = true;
-      this.toolbarEnabled = true; // Use persistent setting instead of session
       this.settings = { ...DEFAULT_SETTINGS };
     }
 
@@ -223,14 +359,7 @@
       const s = await getSettings();
       this.settings = s;
       this.globalEnabled = s.enabled;
-      this.toolbarEnabled = s.toolbarEnabled;
-    }
-
-    setToolbarEnabled(val) {
-      this.toolbarEnabled = val;
-      // Persist to sync storage
-      setSettings({ toolbarEnabled: val });
-      console.log(`${LOG_PREFIX} Toolbar Enabled:`, val);
+      console.log(`${LOG_PREFIX} Init state. Enabled: ${this.globalEnabled}`);
     }
 
     updateSettings(newSettings) {
@@ -238,258 +367,11 @@
       if (newSettings.enabled !== undefined) {
         this.globalEnabled = newSettings.enabled;
       }
-      // Update local state if storage changed (e.g. from another tab)
-      if (newSettings.toolbarEnabled !== undefined) {
-        this.toolbarEnabled = newSettings.toolbarEnabled;
-      }
     }
   }
 
   const state = new StateMgr();
-
-  // --- UI Factory ---
-  function createAntiAiToolbar() {
-    const host = document.createElement('div');
-    host.classList.add('anti-ai-toolbar-host');
-    host.dataset.antiAiToolbar = "true";
-
-    const shadow = host.attachShadow({ mode: 'open' });
-
-    const render = () => {
-      const { scale, duration, limitMaxSide, maxSide } = state.settings;
-
-      // Note: toolbarEnabled state is now used for the toggle
-
-      shadow.innerHTML = `
-        <style>${STYLES}</style>
-        <div class="anti-ai-container">
-          <div class="toggle-wrapper" title="${t('globalToggleLabel')}">
-            <label class="switch">
-              <input type="checkbox" id="tab-toggle" ${state.toolbarEnabled ? 'checked' : ''}>
-              <span class="slider"></span>
-            </label>
-          </div>
-          
-          <button class="settings-btn" id="settings-trigger" title="${t('settings')}">⚙️</button>
-
-          <div class="dropdown" id="dropdown">
-            <div class="row">
-              <div class="label-row">
-                <div class="label-left">
-                    <span id="lbl-scale">${t('scale')}</span>
-                    <div class="tooltip">
-                        <span class="info-icon">i</span>
-                        <span class="tooltip-text" id="tip-scale"></span>
-                    </div>
-                </div>
-                <div class="label-right">
-                    <button class="reset-btn" id="reset-scale">${t('reset')}</button>
-                    <span class="val" id="val-scale"></span>
-                </div>
-              </div>
-              <input type="range" id="inp-scale" min="50" max="100">
-            </div>
-
-            <div class="row">
-              <div class="label-row">
-                <div class="label-left">
-                    <span id="lbl-duration">${t('duration')}</span>
-                    <div class="tooltip">
-                        <span class="info-icon">i</span>
-                        <span class="tooltip-text" id="tip-duration"></span>
-                    </div>
-                </div>
-                <div class="label-right">
-                    <button class="reset-btn" id="reset-duration">${t('reset')}</button>
-                    <span class="val" id="val-duration"></span>
-                </div>
-              </div>
-              <input type="range" id="inp-duration" min="0.5" max="3.0" step="0.1">
-            </div>
-
-            <div class="row limit-row">
-              <div class="limit-label">
-                <div class="label-left">
-                    <input type="checkbox" id="inp-limit-toggle">
-                    <span id="lbl-limit">${t('limitMaxSide')}</span>
-                    <div class="tooltip">
-                        <span class="info-icon">i</span>
-                        <span class="tooltip-text" id="tip-limit"></span>
-                    </div>
-                </div>
-                <button class="reset-btn" id="reset-limit">${t('reset')}</button>
-              </div>
-            </div>
-            
-            <div class="row" id="limit-select-row" style="display: none">
-              <select id="inp-max-side">
-                <option value="2048">2048px</option>
-                <option value="1440">1440px</option>
-                <option value="1080">1080px</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      `;
-      bindEvents();
-      updateValues();
-    };
-
-    const bindEvents = () => {
-      const get = (id) => shadow.getElementById(id);
-      const drop = get('dropdown');
-
-      // Updates persistent toolbarEnabled setting
-      get('tab-toggle').addEventListener('change', (e) => state.setToolbarEnabled(e.target.checked));
-
-      get('settings-trigger').addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const rect = host.getBoundingClientRect();
-        const spaceAbove = rect.top;
-        const spaceBelow = window.innerHeight - rect.bottom;
-
-        drop.classList.remove('pos-up', 'pos-down');
-
-        if (spaceAbove > spaceBelow) {
-          drop.classList.add('pos-up');
-        } else {
-          drop.classList.add('pos-down');
-        }
-
-        drop.classList.toggle('visible');
-      });
-
-      const stop = (e) => e.stopPropagation();
-      drop.addEventListener('click', stop);
-      drop.addEventListener('mousedown', stop);
-      drop.addEventListener('mouseup', stop);
-
-      get('inp-scale').addEventListener('input', (e) => {
-        const val = parseInt(e.target.value);
-        get('val-scale').textContent = val + '%';
-        setSettings({ scale: parseFloat((val / 100).toFixed(2)) });
-      });
-
-      get('inp-duration').addEventListener('input', (e) => {
-        const val = parseFloat(e.target.value);
-        get('val-duration').textContent = val + 's';
-        setSettings({ duration: val });
-      });
-
-      get('inp-limit-toggle').addEventListener('change', (e) => {
-        const checked = e.target.checked;
-        get('limit-select-row').style.display = checked ? 'flex' : 'none';
-        setSettings({ limitMaxSide: checked });
-      });
-
-      get('inp-max-side').addEventListener('change', (e) => {
-        setSettings({ maxSide: parseInt(e.target.value) });
-      });
-
-      get('reset-scale').addEventListener('click', () => {
-        setSettings({ scale: DEFAULT_SETTINGS.scale });
-      });
-      get('reset-duration').addEventListener('click', () => {
-        setSettings({ duration: DEFAULT_SETTINGS.duration });
-      });
-      get('reset-limit').addEventListener('click', () => {
-        setSettings({
-          limitMaxSide: DEFAULT_SETTINGS.limitMaxSide,
-          maxSide: DEFAULT_SETTINGS.maxSide
-        });
-      });
-    };
-
-    const updateValues = () => {
-      const { scale, duration, limitMaxSide, maxSide } = state.settings;
-      const get = (id) => shadow.getElementById(id);
-      if (!get('inp-scale')) return;
-
-      const active = shadow.activeElement;
-
-      if (active !== get('inp-scale')) {
-        get('inp-scale').value = Math.round(scale * 100);
-      }
-      get('val-scale').textContent = Math.round(scale * 100) + '%';
-
-      if (active !== get('inp-duration')) {
-        get('inp-duration').value = duration;
-      }
-      get('val-duration').textContent = duration + 's';
-
-      get('inp-limit-toggle').checked = limitMaxSide;
-      get('limit-select-row').style.display = limitMaxSide ? 'flex' : 'none';
-
-      get('inp-max-side').value = maxSide;
-      // Update persistent state to UI
-      get('tab-toggle').checked = state.toolbarEnabled;
-
-      // i18n
-      get('lbl-scale').textContent = t('scale');
-      get('lbl-duration').textContent = t('duration');
-      get('lbl-limit').textContent = t('limitMaxSide');
-
-      get('tip-scale').textContent = t('tipScale');
-      get('tip-duration').textContent = t('tipDuration');
-      get('tip-limit').textContent = t('tipLimit');
-
-      get('reset-scale').textContent = t('reset');
-      get('reset-duration').textContent = t('reset');
-      get('reset-limit').textContent = t('reset');
-
-      get('reset-scale').style.display = (scale !== DEFAULT_SETTINGS.scale) ? 'inline-block' : 'none';
-      get('reset-duration').style.display = (duration !== DEFAULT_SETTINGS.duration) ? 'inline-block' : 'none';
-
-      const isLimitChanged = (limitMaxSide !== DEFAULT_SETTINGS.limitMaxSide) || (maxSide !== DEFAULT_SETTINGS.maxSide);
-      get('reset-limit').style.display = isLimitChanged ? 'inline-block' : 'none';
-
-      get('settings-trigger').title = t('settings');
-      shadow.querySelector('.toggle-wrapper').title = t('globalToggleLabel');
-    };
-
-    host.updateLabels = () => {
-      updateValues();
-    };
-
-    render();
-    return host;
-  }
-
-  // Global listener: Close all dropdowns
-  document.addEventListener('click', (e) => {
-    const clickedHost = e.target.closest ? e.target.closest('[data-anti-ai-toolbar]') : null;
-
-    document.querySelectorAll('[data-anti-ai-toolbar]').forEach(host => {
-      if (host === clickedHost) return;
-
-      if (host.shadowRoot) {
-        const drop = host.shadowRoot.getElementById('dropdown');
-        if (drop && drop.classList.contains('visible')) {
-          drop.classList.remove('visible');
-        }
-      }
-    });
-  });
-
-  // Global Focus Tracking
-  document.addEventListener('focusin', (e) => {
-    if (!state.globalEnabled) return;
-    const target = e.target;
-    const composerBtn = findComposerBtnForInput(target);
-    if (composerBtn) {
-      injectSingleton(composerBtn);
-    }
-  }, true);
-
-  function findComposerBtnForInput(target) {
-    const container = target.closest('[data-testid="playstation_composer"], [class*="DraftEditor"]')?.parentElement?.parentElement;
-    if (container) {
-      return container.querySelector(TESTID_SELECTOR);
-    }
-    return null;
-  }
+  const activeShields = new Map(); // Map<HTMLElement(ComposerBtn), ComposerShield>
 
   // --- Composer Observer ---
   class ComposerObserver {
@@ -510,57 +392,60 @@
     handleMutations(mutations) {
       if (!state.globalEnabled) return;
 
+      let shouldScan = false;
       for (const m of mutations) {
-        if (m.addedNodes.length) {
-          this.scanNode(m.target);
+        if (m.addedNodes.length > 0) {
+          shouldScan = true; // Simple debounce trigger
+          break;
         }
       }
+      if (shouldScan) this.scanAll();
     }
 
     scanAll() {
-      document.querySelectorAll(TESTID_SELECTOR).forEach(btn => this.inject(btn));
-    }
-
-    scanNode(node) {
-      if (node.nodeType !== 1) return;
-      if (node.dataset && node.dataset.antiAiToolbar) return;
-
-      const btns = node.querySelectorAll ? node.querySelectorAll(TESTID_SELECTOR) : [];
+      // Broad scan for any tweet button
+      const btns = document.querySelectorAll(TESTID_SELECTOR);
       btns.forEach(btn => this.inject(btn));
     }
 
     inject(btn) {
-      injectSingleton(btn);
+      if (activeShields.has(btn)) return;
+
+      // Validation: Verify this is indeed a composer "Post" button
+      // and not some other button stealing the ID (unlikely)
+
+      // Find injection point: parent container
+      const container = btn.parentElement;
+      if (!container) return;
+
+      // Check if we already have a shield here (via class)
+      const existing = container.querySelector('.anti-ai-shield-host');
+      if (existing) {
+        // We might assume it's set up, but let's be sure we track it.
+        // If we don't track it in `activeShields`, we might lose control (garbage collection?)
+        // But map uses btn as key.
+        return;
+      }
+
+      const host = document.createElement('div');
+      host.className = 'anti-ai-shield-host';
+
+      const shield = new ComposerShield(host, btn);
+      activeShields.set(btn, shield);
+
+      // Insert left of button
+      container.insertBefore(host, btn);
+      console.log(`${LOG_PREFIX} Injected shield.`);
     }
 
     clearAll() {
-      document.querySelectorAll('[data-anti-ai-toolbar]').forEach(el => el.remove());
-    }
-  }
-
-  function injectSingleton(btn) {
-    const container = btn.parentElement;
-    if (!container) return;
-
-    let existing = null;
-    const check = container.querySelector('[data-anti-ai-toolbar]');
-    if (check) existing = check;
-
-    document.querySelectorAll('[data-anti-ai-toolbar]').forEach(el => {
-      if (el !== existing) {
-        el.remove();
-      }
-    });
-
-    if (!existing) {
-      const ui = createAntiAiToolbar();
-      container.insertBefore(ui, btn);
+      activeShields.forEach(shield => shield.destroy());
+      activeShields.clear();
     }
   }
 
   // --- Initialization ---
   try {
-    // Start init
     await state.init();
     await initI18n();
 
@@ -574,16 +459,26 @@
       const wasEnabled = state.globalEnabled;
       state.updateSettings(newSettings);
 
+      // Update local language if changed
+      if (newSettings.lang) {
+        setLocalLanguage(newSettings.lang);
+      }
+
+      // Handle Global Toggle
       if (state.globalEnabled && !wasEnabled) {
         observer.start();
       } else if (!state.globalEnabled && wasEnabled) {
         observer.stop();
         observer.clearAll();
+        console.log(`${LOG_PREFIX} Disabled: Shields removed, queue stopped`);
       }
 
-      document.querySelectorAll('[data-anti-ai-toolbar]').forEach(el => {
-        if (el.updateLabels) el.updateLabels();
-      });
+      // Update functionality for all shields (e.g. refresh tooltips in new lang)
+      if (state.globalEnabled) {
+        activeShields.forEach(shield => {
+          shield.refreshTooltip();
+        });
+      }
     });
 
   } catch (e) {

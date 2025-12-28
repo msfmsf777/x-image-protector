@@ -24,7 +24,10 @@ const DICTIONARIES = {
         reset: '重置',
         tipScale: '調整圖片縮放比例 (50% - 100%)',
         tipDuration: '處理每一張圖片的持續時間 (秒)',
-        tipLimit: '如果圖片大於指定像素，將其縮小以加快處理速度'
+        tipLimit: '如果圖片大於指定像素，將其縮小以加快處理速度',
+        clickToConvert: '圖片（防AI模式）',
+        processingComplete: '處理完成',
+        converting: '轉換中'
     },
     'en': {
         appName: 'Anti-AI-X',
@@ -44,7 +47,10 @@ const DICTIONARIES = {
         reset: 'Reset',
         tipScale: 'Adjust image scaling percentage (50% - 100%)',
         tipDuration: 'Duration for processing each image (seconds)',
-        tipLimit: 'Downscale image if larger than specific pixel size for speed'
+        tipLimit: 'Downscale image if larger than specific pixel size for speed',
+        clickToConvert: 'Images (Anti-AI Mode)',
+        processingComplete: 'Processing Complete',
+        converting: 'Converting'
     }
 };
 
