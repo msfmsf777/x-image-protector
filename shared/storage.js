@@ -7,14 +7,13 @@ const LOG_PREFIX = '[AntiAI-X]';
 
 export const DEFAULT_SETTINGS = {
   enabled: true,
+  toolbarEnabled: true, // Global toolbar toggle state
   scale: 1.0,           // stored as float 0.5 - 1.0
   duration: 0.5,        // seconds, float 0.5 - 3.0
   limitMaxSide: false,
   maxSide: 2048,
   lang: 'zh-TW'
 };
-
-
 
 // Deep merge defaults (simple version for flat object)
 function applyDefaults(items) {
