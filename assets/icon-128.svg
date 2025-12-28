@@ -1,5 +1,0 @@
-<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
-  <rect width="128" height="128" rx="20" fill="#4285f4"/>
-  <path d="M64 20L20 40V70C20 95 64 110 64 110C64 110 108 95 108 70V40L64 20Z" fill="white"/>
-  <text x="64" y="85" font-family="Arial" font-size="60" fill="#4285f4" text-anchor="middle">X</text>
-</svg>

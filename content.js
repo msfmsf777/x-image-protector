@@ -7,13 +7,8 @@
   const srcStorage = chrome.runtime.getURL('shared/storage.js');
   const srcI18n = chrome.runtime.getURL('shared/i18n.js');
 
-  // Shield Icon SVG - Filled, X Blue style
-  const SHIELD_SVG = `
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 1L3 5V11C3 16.55 6.4 21.74 11 23H13C17.6 21.74 21 16.55 21 11V5L12 1Z" fill="currentColor"/>
-        <path d="M12 6C13.66 6 15 7.34 15 9C15 10.66 13.66 12 12 12C10.34 12 9 10.66 9 9C9 7.34 10.34 6 12 6ZM12 18C9.33 18 7 16.99 7 15.2C7 13.57 9.33 13 12 13C14.67 13 17 13.57 17 15.2C17 16.99 14.67 18 12 18Z" fill="white"/>
-      </svg>
-    `;
+  // Shield Icon - Fetched from assets
+  let SHIELD_SVG = '';
 
   const { getSettings, setSettings, subscribeSettings, DEFAULT_SETTINGS } = await import(srcStorage);
   // Added setLocalLanguage to imports
@@ -446,6 +441,9 @@
 
   // --- Initialization ---
   try {
+    // Load static assets
+    SHIELD_SVG = await (await fetch(chrome.runtime.getURL('assets/shield.svg'))).text();
+
     await state.init();
     await initI18n();
 
