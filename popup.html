@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+
+  <!-- VIEW: MAIN -->
+  <div id="view-main" class="view active">
+    <div class="header">
+      <img src="assets/icon-128.png" alt="Logo" class="logo">
+      <span class="title" data-i18n="appName">Anti-AI-X</span>
+      <button id="btn-open-lang" class="icon-btn" title="Switch Language">
+        🌐
+      </button>
+    </div>
+
+    <div class="main-content">
+      <label class="toggle-container">
+        <input type="checkbox" id="global-toggle">
+        <span class="slider round"></span>
+      </label>
+      <div class="status-text" id="status-label" data-i18n="enabled">Enabled</div>
+    </div>
+
+    <div class="footer-links">
+      <a href="#" id="btn-open-settings" data-i18n="settings">Settings</a>
+    </div>
+
+    <div class="footer">
+      <span data-i18n="devName">Developer: AntiGravity</span>
+      <a href="#" class="donate-link" data-i18n="donate">Donate</a>
+    </div>
+  </div>
+
+  <!-- VIEW: LANGUAGE SELECT -->
+  <div id="view-lang" class="view">
+    <div class="sub-header">
+      <button class="icon-btn back-btn" data-target="view-main">←</button>
+      <span class="sub-title" data-i18n="selectLanguage">Select Language</span>
+    </div>
+    <div id="lang-list" class="list-container">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- VIEW: SETTINGS -->
+  <div id="view-settings" class="view">
+    <div class="sub-header">
+      <button class="icon-btn back-btn" data-target="view-main">←</button>
+      <span class="sub-title" data-i18n="settings">Settings</span>
+    </div>
+    <div class="settings-content">
+
+      <div class="setting-group">
+        <label class="setting-label">
+          <div class="label-left">
+            <span data-i18n="scale">Scale</span>
+            <div class="tooltip">
+              <span class="info-icon">i</span>
+              <span class="tooltip-text" data-i18n="tipScale">Scale Tooltip</span>
+            </div>
+          </div>
+          <div class="label-right">
+            <button class="reset-btn" id="reset-scale" data-i18n="reset">Reset</button>
+            <span class="value-display" id="scale-val">100%</span>
+          </div>
+        </label>
+        <input type="range" id="scale-slider" min="50" max="100" step="1" value="100">
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">
+          <div class="label-left">
+            <span data-i18n="duration">Duration</span>
+            <div class="tooltip">
+              <span class="info-icon">i</span>
+              <span class="tooltip-text" data-i18n="tipDuration">Duration Tooltip</span>
+            </div>
+          </div>
+          <div class="label-right">
+            <button class="reset-btn" id="reset-duration" data-i18n="reset">Reset</button>
+            <span class="value-display" id="duration-val">0.5s</span>
+          </div>
+        </label>
+        <input type="range" id="duration-slider" min="0.5" max="3.0" step="0.1" value="0.5">
+      </div>
+
+      <div class="setting-group checkbox-group">
+        <label class="checkbox-label">
+          <div class="label-left">
+            <input type="checkbox" id="limit-toggle">
+            <span data-i18n="limitMaxSide">Limit Max Side</span>
+            <div class="tooltip">
+              <span class="info-icon">i</span>
+              <span class="tooltip-text" data-i18n="tipLimit">Limit Tooltip</span>
+            </div>
+          </div>
+          <button class="reset-btn" id="reset-limit" data-i18n="reset">Reset</button>
+        </label>
+        <div class="sub-option" id="max-side-container" style="display: none;">
+          <select id="max-side-select">
+            <option value="2048">2048px</option>
+            <option value="1440">1440px</option>
+            <option value="1080">1080px</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+
+</html>

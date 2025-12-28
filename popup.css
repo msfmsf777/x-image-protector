@@ -1,0 +1,376 @@
+body {
+  width: 300px;
+  /* Slightly wider for settings */
+  min-height: 350px;
+  margin: 0;
+  padding: 0;
+  /* Remove padding to handle full-width views */
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f5f5f5;
+  color: #333;
+  overflow-x: hidden;
+}
+
+/* Views Management */
+.view {
+  display: none;
+  padding: 16px;
+  box-sizing: border-box;
+  animation: fadeIn 0.2s;
+  width: 100%;
+}
+
+.view.active {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Header & Sub-header */
+.header,
+.sub-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.sub-header {
+  margin-bottom: 8px;
+}
+
+.logo {
+  width: 24px;
+  height: 24px;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 16px;
+  flex-grow: 1;
+}
+
+.sub-title {
+  font-weight: 600;
+  font-size: 15px;
+  flex-grow: 1;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 6px;
+  border-radius: 50%;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn:hover {
+  background: #e0e0e0;
+}
+
+.back-btn {
+  font-size: 16px;
+  width: 32px;
+  height: 32px;
+}
+
+/* Main Content */
+.main-content {
+  background: white;
+  padding: 24px 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+/* Toggle Switch (reused) */
+.toggle-container {
+  position: relative;
+  width: 60px;
+  height: 34px;
+}
+
+.toggle-container input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: .4s;
+}
+
+input:checked+.slider {
+  background-color: #2196F3;
+}
+
+input:focus+.slider {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked+.slider:before {
+  transform: translateX(26px);
+}
+
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+
+.status-text {
+  font-size: 16px;
+  font-weight: 500;
+  color: #555;
+}
+
+/* Footer */
+.footer-links {
+  text-align: center;
+  margin-top: auto;
+}
+
+#btn-open-settings {
+  color: #2196F3;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#btn-open-settings:hover {
+  text-decoration: underline;
+}
+
+.footer {
+  margin-top: 8px;
+  border-top: 1px solid #ddd;
+  padding-top: 10px;
+  font-size: 11px;
+  color: #999;
+  display: flex;
+  justify-content: space-between;
+}
+
+.donate-link {
+  color: #999;
+  text-decoration: none;
+}
+
+/* Language List */
+.list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lang-item {
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.lang-item:hover {
+  background: #f0f0f0;
+  border-color: #ddd;
+}
+
+.lang-item.selected {
+  background: #e3f2fd;
+  border-color: #2196F3;
+  color: #0d47a1;
+  font-weight: 500;
+}
+
+/* Settings Styles (Adapted from options.css) */
+.settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: white;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.setting-group {}
+
+.setting-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.label-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.label-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.value-display {
+  color: #2196F3;
+  font-weight: 600;
+  min-width: 36px;
+  text-align: right;
+}
+
+input[type="range"] {
+  width: 100%;
+  margin: 8px 0;
+}
+
+.checkbox-group {
+  gap: 8px;
+}
+
+.checkbox-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  font-size: 13px;
+  user-select: none;
+}
+
+.sub-option {
+  margin-top: 4px;
+  margin-left: 24px;
+}
+
+select {
+  width: 100%;
+  padding: 6px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  margin-top: 4px;
+}
+
+/* Tooltip */
+.tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.info-icon {
+  width: 16px;
+  height: 16px;
+  background-color: #ccc;
+  color: white;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: help;
+  font-family: serif;
+  /* nice serif i */
+}
+
+.tooltip .tooltip-text {
+  visibility: hidden;
+  width: 200px;
+  background-color: #555;
+  color: #fff;
+  text-align: center;
+  border-radius: 6px;
+  padding: 8px;
+  position: absolute;
+  z-index: 10;
+  bottom: 125%;
+  /* Position above */
+  left: 50%;
+  margin-left: -100px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  font-size: 12px;
+  font-weight: normal;
+  pointer-events: none;
+}
+
+.tooltip .tooltip-text::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: #555 transparent transparent transparent;
+}
+
+.tooltip:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Reset Button */
+.reset-btn {
+  font-size: 11px;
+  color: #888;
+  background: none;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 2px 6px;
+  cursor: pointer;
+  display: none;
+  /* Hidden by default */
+}
+
+.reset-btn:hover {
+  background: #eee;
+  color: #555;
+}
