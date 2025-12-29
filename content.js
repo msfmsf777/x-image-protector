@@ -146,6 +146,50 @@
             opacity: 0 !important;
             visibility: hidden;
         }
+
+        /* --- Visual Feedback States --- */
+        
+        .progress-ring__bg {
+            transition: stroke 0.3s;
+            opacity: 0; /* Hidden by default */
+        }
+        
+        /* Pulse Animation (Processing) */
+        @keyframes ringPulse {
+            0% { opacity: 0.1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 0.1; }
+        }
+        
+        .ring-pulse {
+            animation: ringPulse 1.5s infinite ease-in-out;
+            stroke: #1d9bf0;
+        }
+        
+        /* Success State (Green) */
+        .finish-green .progress-ring__circle {
+            stroke: #00ba7c !important; /* X Green */
+        }
+        .finish-green .progress-ring__bg {
+            stroke: #00ba7c !important;
+            opacity: 0; /* Ensure hidden */
+        }
+        
+        /* Error State (Red) */
+        .finish-red .progress-ring__circle {
+            stroke: #f91880 !important; /* X Red */
+        }
+        .finish-red .progress-ring__bg {
+            stroke: #f91880 !important;
+            opacity: 0.2;
+        }
+
+        /* Fade Out (Disappear) */
+        .fade-out {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease-out;
+        }
     `;
 
   // --- State & Queue Classes ---
@@ -191,6 +235,17 @@
                 <button class="shield-btn" id="shield">
                     <div class="shield-icon">${SHIELD_SVG}</div>
                     <svg class="progress-ring" width="${RING_SIZE}" height="${RING_SIZE}">
+                        <!-- Background Ring (Dimmed) -->
+                        <circle
+                            class="progress-ring__bg"
+                            stroke="#1d9bf0"
+                            stroke-width="2.5"
+                            fill="transparent"
+                            r="${RING_RADIUS}"
+                            cx="${RING_SIZE / 2}"
+                            cy="${RING_SIZE / 2}"
+                        />
+                        <!-- Foreground Ring (Progress) -->
                         <circle
                             class="progress-ring__circle"
                             stroke-width="2.5"
@@ -211,6 +266,7 @@
 
       this.elements = {
         shield: shadow.getElementById('shield'),
+        progressBg: shadow.querySelector('.progress-ring__bg'),
         progressCircle: shadow.querySelector('.progress-ring__circle'),
         tooltip: shadow.getElementById('tooltip'),
         filePicker: shadow.getElementById('file-picker')
@@ -395,6 +451,13 @@
         item.status = 'processing';
 
         this.refreshTooltip(); // Update to "Converting..."
+
+        // Start Pulse
+        this.elements.progressBg.classList.add('ring-pulse');
+        this.elements.shield.classList.remove('finish-green', 'finish-red', 'fade-out');
+        this.elements.shield.style.opacity = '1';
+        this.elements.shield.style.pointerEvents = 'auto';
+
         // Animate progress for current item? No, user wants total progress ring.
         // We update ring based on "Done" items? Or linear?
         // "reflecting total progress"
@@ -438,8 +501,12 @@
           item.status = 'error';
           this.updateTooltip(`${t('error') || 'Error'}: ${e.message}`);
           this.isProcessing = false;
-          // Stop queue on error as requested?
-          // "Stop processing the remaining queue safely."
+
+          // ERROR STATE
+          this.elements.progressBg.classList.remove('ring-pulse');
+          this.elements.shield.classList.add('finish-red');
+          this.setProgress(100); // Fill ring to show error full circle
+
           return;
         }
 
@@ -459,15 +526,38 @@
 
       this.isProcessing = false;
       this.updateTooltip(t('processingComplete'));
+      this.setProgress(100);
+
+      // SUCCESS STATE
+      this.elements.progressBg.classList.remove('ring-pulse');
+      this.elements.shield.classList.add('finish-green');
 
       // Clear queue after a moment so user sees 100%
       setTimeout(() => {
-        if (!this.isProcessing) {
-          this.queue = [];
-          this.setProgress(0);
-          this.updateTooltip(t('clickToConvert'));
-        }
-      }, 2000);
+        // Fade out
+        this.elements.shield.classList.add('fade-out');
+
+        // Reset internal state after fade
+        setTimeout(() => {
+          if (!this.isProcessing) { // Access check
+            this.queue = [];
+
+            // Disable transition to prevent "rewind" animation
+            this.elements.progressCircle.style.transition = 'none';
+            this.setProgress(0);
+
+            // Restore transition in next frame
+            requestAnimationFrame(() => {
+              this.elements.progressCircle.style.transition = '';
+            });
+
+            this.elements.shield.classList.remove('finish-green', 'fade-out');
+            this.elements.shield.style.opacity = '1';
+            this.elements.shield.style.pointerEvents = 'auto';
+            this.updateTooltip(t('clickToConvert'));
+          }
+        }, 1000); // Wait for fade out
+      }, 1500); // Show green for 1.5s
     }
 
     async handoffToX(file) {
