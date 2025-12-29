@@ -35,7 +35,7 @@ export async function getSettings() {
   return new Promise((resolve) => {
     chrome.storage.local.get(null, (items) => {
       const settings = applyDefaults(items);
-      console.log(`${LOG_PREFIX} getSettings`, settings);
+
       resolve(settings);
     });
   });
@@ -48,7 +48,7 @@ export async function getSettings() {
  */
 export async function setSettings(partialSettings) {
   return new Promise((resolve) => {
-    console.log(`${LOG_PREFIX} setSettings`, partialSettings);
+
     chrome.storage.local.set(partialSettings, () => {
       if (chrome.runtime.lastError) {
         console.error(`${LOG_PREFIX} setSettings Error:`, chrome.runtime.lastError);
@@ -65,7 +65,7 @@ export async function setSettings(partialSettings) {
 export function subscribeSettings(callback) {
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'local') {
-      console.log(`${LOG_PREFIX} Settings changed`, changes);
+
       // We re-fetch full settings to ensure we have a consistent state with defaults
       // Optimization: we could just merge `changes` but `getSettings` is safer for ensuring defaults.
       getSettings().then(settings => {

@@ -400,7 +400,7 @@
         return;
       }
 
-      console.log(`${LOG_PREFIX} Files selected`, validFiles);
+
 
       // Reset input value so same files can be selected again
       this.elements.filePicker.value = '';
@@ -421,7 +421,7 @@
           const mediaItems = attachmentContainer.querySelectorAll('img[src*="blob:"], video');
           return mediaItems.length;
         }
-      } catch (e) { console.warn('AntiAI-X Count Error', e); }
+      } catch (e) { }
       return 0;
     }
 
@@ -439,7 +439,7 @@
       if (this.isProcessing) return;
       this.isProcessing = true;
 
-      console.log(`${LOG_PREFIX} Starting queue processing. Total: ${this.queue.length}`);
+
 
       let total = this.queue.length;
 
@@ -467,7 +467,6 @@
         this.setProgress(pctStart);
 
         // Conversion
-        console.log(`${LOG_PREFIX} Converting: ${item.file.name}`);
 
         let mp4Blob = null;
         try {
@@ -595,12 +594,11 @@
         return;
       }
 
-      console.log(`${LOG_PREFIX} Handoff: Handing ${file.name} (${file.size} bytes) to input found at level ${attempts}`, fileInput);
+
 
       // GUARD: Prevent recursion if we (or X) listen to change elsewhere.
       // We tag the input momentarily.
       if (fileInput.dataset.antiaiHandingOff === 'true') {
-        console.warn(`${LOG_PREFIX} Recursion guard hit.`);
         return;
       }
       fileInput.dataset.antiaiHandingOff = 'true';
@@ -655,7 +653,7 @@
     }
 
     start() {
-      console.log(`${LOG_PREFIX} Observer started`);
+
       this.observer.observe(document.body, { childList: true, subtree: true });
       this.scanAll();
 
@@ -779,7 +777,6 @@
       } else if (!state.globalEnabled && wasEnabled) {
         observer.stop();
         observer.clearAll();
-        console.log(`${LOG_PREFIX} Disabled: Shields removed, queue stopped`);
       }
 
       // Update functionality for all shields (e.g. refresh tooltips in new lang)

@@ -93,7 +93,7 @@ async function runConversion(data) {
         try {
             ffmpeg.FS('unlink', safeName);
             ffmpeg.FS('unlink', outName);
-        } catch (e) { console.warn('File cleanup warning:', e); }
+        } catch (e) { }
 
         const blob = new Blob([result.buffer], { type: 'video/mp4' });
         const reader = new FileReader();

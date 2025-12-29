@@ -1,0 +1,10 @@
+{
+    "appName": {
+        "message": "X 圖片保護器",
+        "description": "擴充功能名稱"
+    },
+    "appDesc": {
+        "message": "將圖片轉換為短影片以防止 Grok AI 編輯",
+        "description": "擴充功能描述"
+    }
+}

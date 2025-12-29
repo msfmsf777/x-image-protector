@@ -17,7 +17,7 @@ const ui = {
 };
 
 async function init() {
-    console.log('[AntiAI-X] Options init');
+
 
     await initI18n();
     applyTranslations();

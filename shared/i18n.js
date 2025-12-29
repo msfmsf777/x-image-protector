@@ -79,7 +79,7 @@ export async function initI18n() {
     if (SUPPORTED_LANGS.includes(settings.lang)) {
         currentLang = settings.lang;
     }
-    console.log(`[AntiAI-X] i18n init: ${currentLang}`);
+
 }
 
 /**
@@ -129,7 +129,7 @@ export async function toggleLanguage() {
     currentLang = SUPPORTED_LANGS[nextIndex];
 
     await setSettings({ lang: currentLang });
-    console.log(`[AntiAI-X] Language switched to: ${currentLang}`);
+
     return currentLang;
 }
 

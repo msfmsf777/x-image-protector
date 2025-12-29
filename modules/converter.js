@@ -14,7 +14,7 @@ export class Converter {
     async convert(file, settings, onLog) {
         // 1. Calculate Dimensions (Main thread has access to Image/DOM)
         const { w, h } = await this.calcDimensions(file, settings.scale, settings.limitMaxSide, settings.maxSide);
-        console.log(`${LOG_PREFIX} [${file.name}] Dim: ${w}x${h} (Evens enforced)`);
+
 
         // 2. Read File as DataURL to pass to Background -> Offscreen -> Sandbox
         const fileDataUrl = await this.readFileAsDataURL(file);
@@ -47,7 +47,7 @@ export class Converter {
                             // Convert Base64 DataURL back to Blob
                             const res = await fetch(response.dataUrl);
                             const blob = await res.blob();
-                            console.log(`${LOG_PREFIX} Blob reconstructed. Size: ${blob.size} bytes`);
+
                             resolve(blob);
                         } catch (e) {
                             console.error('DataURL conv error:', e);
@@ -114,7 +114,7 @@ export class Converter {
             // 5120x2880 is likely too big. Let's cap at 4096 safety.
             const SAFE_MAX = 4096;
             if (w > SAFE_MAX || h > SAFE_MAX) {
-                console.warn(`${LOG_PREFIX} Image exceeds safe resolution (${w}x${h}). Downscaling to ${SAFE_MAX} for X compat.`);
+
                 const ratio = w / h;
                 if (w > h) {
                     w = SAFE_MAX;

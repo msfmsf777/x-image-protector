@@ -34,7 +34,7 @@ const ui = {
 };
 
 async function init() {
-    console.log('[AntiAI-X] Popup init (SPA)');
+
 
     await initI18n();
     applyTranslations();

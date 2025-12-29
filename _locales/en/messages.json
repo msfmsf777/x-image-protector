@@ -1,0 +1,10 @@
+{
+    "appName": {
+        "message": "X Image Protector",
+        "description": "The name of the extension"
+    },
+    "appDesc": {
+        "message": "Convert images to short videos to prevent Grok AI editing",
+        "description": "The description of the extension"
+    }
+}
