@@ -32,7 +32,8 @@ const DICTIONARIES = {
         initializing: '初始化中...',
         processing: '處理中...',
         error: '錯誤',
-        errormax: '最多只能選擇 4 個媒體檔案'
+        errormax: '最多只能選擇 4 個媒體檔案',
+        reportIssue: '回報問題'
     },
     'en': {
         appName: 'X Image Protector',
@@ -60,7 +61,9 @@ const DICTIONARIES = {
         initializing: 'Initializing...',
         processing: 'Processing...',
         error: 'Error',
-        errormax: 'Max 4 media files allowed'
+        error: 'Error',
+        errormax: 'Max 4 media files allowed',
+        reportIssue: 'Report Issue'
     },
     'zh-CN': {
         appName: 'X 图片保护器',
@@ -88,7 +91,9 @@ const DICTIONARIES = {
         initializing: '初始化中...',
         processing: '处理中...',
         error: '错误',
-        errormax: '最多只能选择 4 个媒体文件'
+        error: '错误',
+        errormax: '最多只能选择 4 个媒体文件',
+        reportIssue: '反馈问题'
     },
     'ja': {
         appName: 'X 画像保護ツール',
@@ -116,7 +121,9 @@ const DICTIONARIES = {
         initializing: '初期化中...',
         processing: '処理中...',
         error: 'エラー',
-        errormax: '最大4つのメディアを選択可能'
+        error: 'エラー',
+        errormax: '最大4つのメディアを選択可能',
+        reportIssue: '問題を報告'
     },
     'ko': {
         appName: 'X 이미지 보호기',
@@ -144,7 +151,9 @@ const DICTIONARIES = {
         initializing: '초기화 중...',
         processing: '처리 중...',
         error: '오류',
-        errormax: '최대 4개의 미디어 파일 선택 가능'
+        error: '오류',
+        errormax: '최대 4개의 미디어 파일 선택 가능',
+        reportIssue: '문제 신고'
     }
 };
 

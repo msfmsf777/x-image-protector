@@ -13,7 +13,9 @@ const ui = {
     limitToggle: document.getElementById('limit-toggle'),
     resetLimit: document.getElementById('reset-limit'),
     maxSideContainer: document.getElementById('max-side-container'),
-    maxSideSelect: document.getElementById('max-side-select')
+    maxSideContainer: document.getElementById('max-side-container'),
+    maxSideSelect: document.getElementById('max-side-select'),
+    btnReportIssue: document.getElementById('btn-report-issue')
 };
 
 async function init() {
@@ -69,6 +71,15 @@ async function init() {
             maxSide: DEFAULT_SETTINGS.maxSide
         });
     });
+
+    // --- Report Issue ---
+    const REPORT_URL = 'https://forms.gle/LxUJD7hMLxwJUQ2u7';
+    if (ui.btnReportIssue) {
+        ui.btnReportIssue.addEventListener('click', (e) => {
+            e.preventDefault();
+            chrome.tabs.create({ url: REPORT_URL });
+        });
+    }
 
     // Listener for external changes
     subscribeSettings((newSettings) => {

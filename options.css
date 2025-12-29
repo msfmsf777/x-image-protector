@@ -44,7 +44,7 @@ h1 {
     gap: 16px;
 }
 
-.setting-group {}
+
 
 .setting-label {
     display: flex;
@@ -178,4 +178,31 @@ select {
 .reset-btn:hover {
     background: #eee;
     color: #555;
+}
+
+/* Report Issue Button */
+.report-section {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #eee;
+}
+
+.report-btn {
+    display: inline-block;
+    background-color: rgba(244, 33, 46, 0.1);
+    color: #f4212e;
+    border: 1px solid #f4212e;
+    padding: 8px 24px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.report-btn:hover {
+    background-color: rgba(244, 33, 46, 0.2);
+    text-decoration: none;
 }
