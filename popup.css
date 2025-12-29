@@ -1,13 +1,12 @@
 body {
-  width: 300px;
-  /* Slightly wider for settings */
+  width: 320px;
   min-height: 350px;
   margin: 0;
   padding: 0;
-  /* Remove padding to handle full-width views */
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #f5f5f5;
-  color: #333;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #15202b;
+  /* X Main Dark */
+  color: #fff;
   overflow-x: hidden;
 }
 
@@ -43,9 +42,10 @@ body {
 .sub-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #e0e0e0;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #38444d;
+  /* X Border */
 }
 
 .sub-header {
@@ -53,18 +53,33 @@ body {
 }
 
 .logo {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+
+.header-text-col {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  justify-content: center;
 }
 
 .title {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 16px;
-  flex-grow: 1;
+  color: #fff;
+}
+
+.description {
+  font-size: 11px;
+  color: #8899a6;
+  /* X Dim Text */
+  line-height: 1.2;
 }
 
 .sub-title {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 15px;
   flex-grow: 1;
 }
@@ -74,16 +89,17 @@ body {
   border: none;
   cursor: pointer;
   font-size: 18px;
-  padding: 6px;
+  padding: 8px;
   border-radius: 50%;
   transition: background 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #fff;
 }
 
 .icon-btn:hover {
-  background: #e0e0e0;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .back-btn {
@@ -94,18 +110,20 @@ body {
 
 /* Main Content */
 .main-content {
-  background: white;
+  background: #192734;
+  /* Ensure this is Dark Blue, not white */
   padding: 24px 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  /* Stronger shadow */
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
-/* Toggle Switch (reused) */
+/* Toggle Switch */
 .toggle-container {
   position: relative;
   width: 60px;
@@ -125,7 +143,7 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #ccc;
+  background-color: #38444d;
   transition: .4s;
 }
 
@@ -136,20 +154,22 @@ body {
   width: 26px;
   left: 4px;
   bottom: 4px;
-  background-color: white;
+  background-color: #8899a6;
   transition: .4s;
 }
 
 input:checked+.slider {
-  background-color: #2196F3;
+  background-color: #1d9bf0;
+  /* X Blue */
 }
 
 input:focus+.slider {
-  box-shadow: 0 0 1px #2196F3;
+  box-shadow: 0 0 1px #1d9bf0;
 }
 
 input:checked+.slider:before {
   transform: translateX(26px);
+  background-color: #fff;
 }
 
 .slider.round {
@@ -161,9 +181,9 @@ input:checked+.slider:before {
 }
 
 .status-text {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
-  color: #555;
+  color: #fff;
 }
 
 /* Footer */
@@ -173,29 +193,51 @@ input:checked+.slider:before {
 }
 
 #btn-open-settings {
-  color: #2196F3;
+  color: #fff;
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 20px;
+  transition: background 0.2s;
 }
 
 #btn-open-settings:hover {
-  text-decoration: underline;
+  background: rgba(255, 255, 255, 0.1);
+  text-decoration: none;
 }
 
 .footer {
   margin-top: 8px;
-  border-top: 1px solid #ddd;
-  padding-top: 10px;
+  border-top: 1px solid #38444d;
+  padding-top: 12px;
   font-size: 11px;
-  color: #999;
+  color: #8899a6;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+}
+
+.dev-link {
+  color: #8899a6;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.dev-link:hover {
+  text-decoration: none;
+  color: #fff;
+  /* Match donate hover */
 }
 
 .donate-link {
-  color: #999;
+  color: #8899a6;
   text-decoration: none;
+  transition: color 0.2s;
+}
+
+.donate-link:hover {
+  color: #fff;
 }
 
 /* Language List */
@@ -207,33 +249,34 @@ input:checked+.slider:before {
 
 .lang-item {
   padding: 12px;
-  background: white;
+  background: #192734;
   border-radius: 8px;
   cursor: pointer;
   border: 1px solid transparent;
   transition: all 0.2s;
+  color: #fff;
 }
 
 .lang-item:hover {
-  background: #f0f0f0;
-  border-color: #ddd;
+  background: #22303c;
+  /* Hover Lighter */
 }
 
 .lang-item.selected {
-  background: #e3f2fd;
-  border-color: #2196F3;
-  color: #0d47a1;
+  background: rgba(29, 155, 240, 0.1);
+  border-color: #1d9bf0;
+  color: #1d9bf0;
   font-weight: 500;
 }
 
-/* Settings Styles (Adapted from options.css) */
+/* Settings Styles */
 .settings-content {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: white;
+  background: #192734;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 .setting-group {}
@@ -245,6 +288,7 @@ input:checked+.slider:before {
   margin-bottom: 8px;
   font-weight: 500;
   font-size: 13px;
+  color: #fff;
 }
 
 .label-left {
@@ -260,7 +304,7 @@ input:checked+.slider:before {
 }
 
 .value-display {
-  color: #2196F3;
+  color: #1d9bf0;
   font-weight: 600;
   min-width: 36px;
   text-align: right;
@@ -269,7 +313,10 @@ input:checked+.slider:before {
 input[type="range"] {
   width: 100%;
   margin: 8px 0;
+  background: transparent;
 }
+
+/* Range Styling needed for dark mode? Check browser default */
 
 .checkbox-group {
   gap: 8px;
@@ -282,6 +329,7 @@ input[type="range"] {
   cursor: pointer;
   font-size: 13px;
   user-select: none;
+  color: #fff;
 }
 
 .sub-option {
@@ -293,7 +341,9 @@ select {
   width: 100%;
   padding: 6px;
   border-radius: 4px;
-  border: 1px solid #ddd;
+  border: 1px solid #38444d;
+  background: #15202b;
+  color: #fff;
   margin-top: 4px;
 }
 
@@ -307,8 +357,8 @@ select {
 .info-icon {
   width: 16px;
   height: 16px;
-  background-color: #ccc;
-  color: white;
+  background-color: #38444d;
+  color: #8899a6;
   border-radius: 50%;
   font-size: 11px;
   font-weight: bold;
@@ -317,13 +367,12 @@ select {
   justify-content: center;
   cursor: help;
   font-family: serif;
-  /* nice serif i */
 }
 
 .tooltip .tooltip-text {
   visibility: hidden;
   width: 200px;
-  background-color: #555;
+  background-color: #000;
   color: #fff;
   text-align: center;
   border-radius: 6px;
@@ -331,7 +380,6 @@ select {
   position: absolute;
   z-index: 10;
   bottom: 125%;
-  /* Position above */
   left: 50%;
   margin-left: -100px;
   opacity: 0;
@@ -339,6 +387,7 @@ select {
   font-size: 12px;
   font-weight: normal;
   pointer-events: none;
+  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.1);
 }
 
 .tooltip .tooltip-text::after {
@@ -349,7 +398,7 @@ select {
   margin-left: -5px;
   border-width: 5px;
   border-style: solid;
-  border-color: #555 transparent transparent transparent;
+  border-color: #000 transparent transparent transparent;
 }
 
 .tooltip:hover .tooltip-text {
@@ -360,17 +409,16 @@ select {
 /* Reset Button */
 .reset-btn {
   font-size: 11px;
-  color: #888;
+  color: #8899a6;
   background: none;
-  border: 1px solid #ddd;
+  border: 1px solid #38444d;
   border-radius: 4px;
   padding: 2px 6px;
   cursor: pointer;
   display: none;
-  /* Hidden by default */
 }
 
 .reset-btn:hover {
-  background: #eee;
-  color: #555;
+  background: #22303c;
+  color: #fff;
 }

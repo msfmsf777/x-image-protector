@@ -7,7 +7,8 @@ import { getSettings, setSettings } from './storage.js';
 
 const DICTIONARIES = {
     'zh-TW': {
-        appName: 'Anti-AI-X',
+        appName: 'X 圖片保護器',
+        appDesc: '將圖片轉換為短影片以防止 Grok AI 編輯',
         enabled: '已啟用',
         disabled: '已停用',
         settings: '設定',
@@ -15,7 +16,7 @@ const DICTIONARIES = {
         duration: '處理時長',
         limitMaxSide: '限制長邊',
         limitMaxSideDesc: '將圖片縮小至指定尺寸',
-        devName: 'Developer: AntiGravity',
+        devTitle: '開發者: AntiGravity',
         donate: '贊助',
         seconds: '秒',
         globalToggleLabel: 'x.com 防 AI 模式',
@@ -34,7 +35,8 @@ const DICTIONARIES = {
         errormax: '最多只能選擇 4 個媒體檔案'
     },
     'en': {
-        appName: 'Anti-AI-X',
+        appName: 'X Image Protector',
+        appDesc: 'Convert images to short videos to prevent Grok AI editing',
         enabled: 'Enabled',
         disabled: 'Disabled',
         settings: 'Settings',
@@ -42,7 +44,7 @@ const DICTIONARIES = {
         duration: 'Duration',
         limitMaxSide: 'Limit Max Side',
         limitMaxSideDesc: 'Resize image to specific max dimension',
-        devName: 'Developer: AntiGravity',
+        devTitle: 'Developer: AntiGravity',
         donate: 'Donate',
         seconds: 's',
         globalToggleLabel: 'x.com Anti-AI Mode',
