@@ -293,6 +293,10 @@
       }
     }
 
+    updateSettings(newSettings) {
+      this.currentSettings = { ...this.currentSettings, ...newSettings };
+    }
+
     updateTooltip(text) {
       this.elements.tooltip.textContent = text;
     }
@@ -691,6 +695,7 @@
       // Update functionality for all shields (e.g. refresh tooltips in new lang)
       if (state.globalEnabled) {
         activeShields.forEach(shield => {
+          shield.updateSettings(state.settings); // Propagate new settings
           shield.refreshTooltip();
         });
       }
