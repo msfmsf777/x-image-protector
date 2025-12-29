@@ -132,6 +132,20 @@
             .tooltip { background: #333; }
             .tooltip::after { border-color: #333 transparent transparent transparent; }
         }
+
+        /* Disabled State */
+        .shield-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        
+        /* Hide tooltip when disabled */
+        .shield-btn.disabled + .tooltip {
+            display: none !important;
+            opacity: 0 !important;
+            visibility: hidden;
+        }
     `;
 
   // --- State & Queue Classes ---
@@ -155,7 +169,18 @@
       this.currentSettings = { ...state.settings };
 
       this.ui = this.buildUI();
+
+      // Sync native state
+      this.nativeObserver = null;
+      this.initNativeSync();
+
       this.updateTooltip(t('clickToConvert'));
+    }
+
+    destroy() {
+      if (this.stateInterval) clearInterval(this.stateInterval);
+      if (this.stateObserver) this.stateObserver.disconnect();
+      this.hostContainer.remove();
     }
 
     buildUI() {
@@ -192,10 +217,80 @@
       };
 
       // Bind Events
-      this.elements.shield.addEventListener('click', () => this.elements.filePicker.click());
+      this.elements.shield.addEventListener('click', (e) => {
+        if (this.elements.shield.classList.contains('disabled')) return;
+        this.elements.filePicker.click();
+      });
       this.elements.filePicker.addEventListener('change', (e) => this.handleFileSelect(e));
 
       return shadow;
+    }
+
+    initNativeSync() {
+      // Logic-based State Sync: Disable if (MediaCount >= 4) OR (Poll is Active)
+      // Implementation: Polling + Mutation + Event-based
+
+      const checkState = () => {
+        // Safety check: if host is removed, stop
+        if (!this.hostContainer.isConnected) return;
+
+        const mediaCount = this.countExistingMedia();
+        if (mediaCount >= 4) {
+          this.elements.shield.classList.add('disabled');
+        } else {
+          this.elements.shield.classList.remove('disabled');
+        }
+      };
+
+      // 1. Initial Check
+      checkState();
+
+      // 2. High-Frequency Polling (1s) - Low cost backup
+      this.stateInterval = setInterval(checkState, 1000);
+
+      // 3. User Interaction Trigger (Mouseover) - Instant check before click
+      this.hostContainer.addEventListener('mouseenter', checkState);
+
+      // 4. Mutation Observer (Best effort for responsiveness)
+      const composerRoot = this.findComposerRoot();
+      if (composerRoot) {
+        this.stateObserver = new MutationObserver(() => checkState());
+        // Observe subtree for added/removed nodes
+        this.stateObserver.observe(composerRoot, { childList: true, subtree: true });
+      }
+    }
+
+    findComposerRoot() {
+      // Traverse up to find the common wrapper for textarea and toolbar
+      let current = this.hostContainer.parentElement;
+      for (let i = 0; i < 6; i++) {
+        if (!current) break;
+        if (current.querySelector('[data-testid="tweetTextarea_0"]')) {
+          // Usually the textarea is inside the root, or sibling to attachments
+          // We want the parent of textarea usually, or parent of that.
+          // X structure: Root > (Textarea + Attachments) > Toolbar
+          // Toolbar is sibling to Textarea wrapper usually?
+          // Let's go up one more from the textarea container.
+          return current.parentElement || current;
+        }
+        current = current.parentElement;
+      }
+      return null;
+    }
+
+    // checkPollActive removed by request
+
+    syncState(nativeBtn) {
+      // Deprecated
+    }
+
+    syncState(nativeBtn) {
+      const isDisabled = nativeBtn.getAttribute('aria-disabled') === 'true' || nativeBtn.disabled;
+      if (isDisabled) {
+        this.elements.shield.classList.add('disabled');
+      } else {
+        this.elements.shield.classList.remove('disabled');
+      }
     }
 
     updateTooltip(text) {
@@ -233,6 +328,18 @@
       const validFiles = files.filter(f => f.type.startsWith('image/'));
       if (validFiles.length === 0) return;
 
+      // 1. Check Limits (Strict 4 Item Limit)
+      const MAX_ITEMS = 4;
+      const existingCount = this.countExistingMedia();
+      const newCount = validFiles.length;
+
+      if (existingCount + newCount > MAX_ITEMS) {
+        console.warn(`${LOG_PREFIX} Limit Reached: Existing(${existingCount}) + New(${newCount}) > ${MAX_ITEMS}`);
+        this.showTempTooltip(t('errormax') || 'Max 4 media files allowed', 3000);
+        this.elements.filePicker.value = ''; // Reset
+        return;
+      }
+
       console.log(`${LOG_PREFIX} Files selected`, validFiles);
 
       // Reset input value so same files can be selected again
@@ -242,6 +349,30 @@
       validFiles.forEach(f => this.queue.push(new QueueItem(f)));
 
       this.processQueue();
+    }
+
+    countExistingMedia() {
+      try {
+        const root = this.findComposerRoot();
+        if (!root) return 0;
+
+        const attachmentContainer = root.querySelector('[data-testid="attachments"]');
+        if (attachmentContainer) {
+          const mediaItems = attachmentContainer.querySelectorAll('img[src*="blob:"], video');
+          return mediaItems.length;
+        }
+      } catch (e) { console.warn('AntiAI-X Count Error', e); }
+      return 0;
+    }
+
+    showTempTooltip(msg, duration) {
+      const original = this.elements.tooltip.textContent;
+      this.updateTooltip(msg);
+      this.elements.tooltip.style.opacity = '1'; // Force show
+      setTimeout(() => {
+        this.updateTooltip(original);
+        this.elements.tooltip.style.opacity = ''; // Revert to hover behavior
+      }, duration);
     }
 
     async processQueue() {
@@ -395,9 +526,7 @@
       console.log(`${LOG_PREFIX} Handoff complete for ${file.name}`);
     }
 
-    destroy() {
-      this.hostContainer.remove();
-    }
+    // destroy method moved up
   }
 
   // --- State Manager ---
@@ -435,10 +564,15 @@
       console.log(`${LOG_PREFIX} Observer started`);
       this.observer.observe(document.body, { childList: true, subtree: true });
       this.scanAll();
+
+      // Heartbeat: Check every 1s to ensure icons are matched and injected
+      // This covers cases where mutation observer might miss something or X re-renders deeply.
+      this.pulse = setInterval(() => this.scanAll(), 1000);
     }
 
     stop() {
       this.observer.disconnect();
+      if (this.pulse) clearInterval(this.pulse);
     }
 
     handleMutations(mutations) {
@@ -463,20 +597,46 @@
     inject(btn) {
       if (activeShields.has(btn)) return;
 
-      // Validation: Verify this is indeed a composer "Post" button
-      // and not some other button stealing the ID (unlikely)
+      // Visibility Check: X often keeps hidden buttons in the DOM
+      if (btn.offsetParent === null) return;
 
       // Find injection point: parent container
       const container = btn.parentElement;
       if (!container) return;
 
-      // Check if we already have a shield here (via class)
-      const existing = container.querySelector('.anti-ai-shield-host');
-      if (existing) {
-        // We might assume it's set up, but let's be sure we track it.
-        // If we don't track it in `activeShields`, we might lose control (garbage collection?)
-        // But map uses btn as key.
-        return;
+      // Find Composer Root for broad deduplication
+      // We want ONLY ONE shield per composer interaction area
+      let composerRoot = null;
+      try {
+        // Re-use logic from findComposerRoot but starting from btn
+        let current = container;
+        for (let i = 0; i < 6; i++) {
+          if (!current) break;
+          if (current.querySelector('[data-testid="tweetTextarea_0"]')) {
+            composerRoot = current.parentElement || current;
+            break;
+          }
+          current = current.parentElement;
+        }
+      } catch (e) { }
+
+      // Deduplication Scope: 
+      // If we found a root, remove ANY shield within that root.
+      // If no root found (fallback), remove from immediate container.
+      const searchScope = composerRoot || container;
+
+      // Duplicate Check: "Keep the more recent icon"
+      const existingHost = searchScope.querySelector('.anti-ai-shield-host');
+      if (existingHost) {
+        existingHost.remove();
+
+        // Locate the instance in activeShields to .destroy() it
+        for (const [key, shield] of activeShields.entries()) {
+          if (shield.hostContainer === existingHost) {
+            shield.destroy();
+            activeShields.delete(key);
+          }
+        }
       }
 
       const host = document.createElement('div');

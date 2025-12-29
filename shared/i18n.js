@@ -30,7 +30,8 @@ const DICTIONARIES = {
         converting: '轉換中',
         initializing: '初始化中...',
         processing: '處理中...',
-        error: '錯誤'
+        error: '錯誤',
+        errormax: '最多只能選擇 4 個媒體檔案'
     },
     'en': {
         appName: 'Anti-AI-X',
@@ -56,7 +57,8 @@ const DICTIONARIES = {
         converting: 'Converting',
         initializing: 'Initializing...',
         processing: 'Processing...',
-        error: 'Error'
+        error: 'Error',
+        errormax: 'Max 4 media files allowed'
     }
 };
 
