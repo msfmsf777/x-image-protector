@@ -27,7 +27,10 @@ const DICTIONARIES = {
         tipLimit: '如果圖片大於指定像素，將其縮小以加快處理速度',
         clickToConvert: '圖片（防AI模式）',
         processingComplete: '處理完成',
-        converting: '轉換中'
+        converting: '轉換中',
+        initializing: '初始化中...',
+        processing: '處理中...',
+        error: '錯誤'
     },
     'en': {
         appName: 'Anti-AI-X',
@@ -50,7 +53,10 @@ const DICTIONARIES = {
         tipLimit: 'Downscale image if larger than specific pixel size for speed',
         clickToConvert: 'Images (Anti-AI Mode)',
         processingComplete: 'Processing Complete',
-        converting: 'Converting'
+        converting: 'Converting',
+        initializing: 'Initializing...',
+        processing: 'Processing...',
+        error: 'Error'
     }
 };
 

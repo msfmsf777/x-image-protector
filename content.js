@@ -14,6 +14,12 @@
   // Added setLocalLanguage to imports
   const { initI18n, t, setLocalLanguage } = await import(srcI18n);
 
+  const srcConverter = chrome.runtime.getURL('modules/converter.js');
+  const { Converter } = await import(srcConverter);
+
+  const converter = new Converter();
+
+
   const LOG_PREFIX = '[AntiAI-X]';
   // Robust selector for all "Post/Reply/Quote" buttons
   const TESTID_SELECTOR = '[data-testid="tweetButtonInline"], [data-testid="tweetButton"]';
@@ -262,12 +268,50 @@
         const pctStart = Math.round((doneSoFar / total) * 100);
         this.setProgress(pctStart);
 
-        // Stub Conversion
-        console.log(`${LOG_PREFIX} Stub converting: ${item.file.name} with settings`, this.currentSettings);
-        await new Promise(r => setTimeout(r, 800)); // slightly faster stub
+        // Conversion
+        console.log(`${LOG_PREFIX} Converting: ${item.file.name}`);
+
+        let mp4Blob = null;
+        try {
+          // Lazy init on first use
+          if (!converter.isReady) {
+            this.updateTooltip(t('initializing') || 'Initializing...');
+            await converter.init((p) => {
+              // FFmpeg load progress (ratio 0-1) could go here if we want detailed init progress
+            });
+          }
+
+          // Actual conversion
+          const onLog = (msg) => {
+            // We show this in tooltip? maybe too fast.
+            // Or "Converting 2/5 (45%)"
+            // Let's rely on queue index mostly but if we could update with %...
+            // The ffmpeg wrapper log provides raw text, we might just stick to item index for now to be safe/clean
+          };
+
+          // To support granular progress we'd need to parse ffmpeg stderr logs which is tricky.
+          // For now, let's stick to "Converting X/Y" but update the tooltip immediately.
+
+          if (window.ANTIAI_DEBUG_FORCE_ERROR) {
+            throw new Error('Simulated Conversion Error');
+          }
+
+          mp4Blob = await converter.convert(item.file, this.currentSettings, onLog);
+
+        } catch (e) {
+          console.error(`${LOG_PREFIX} Conversion Failed`, e);
+          item.status = 'error';
+          this.updateTooltip(`${t('error') || 'Error'}: ${e.message}`);
+          this.isProcessing = false;
+          // Stop queue on error as requested?
+          // "Stop processing the remaining queue safely."
+          return;
+        }
 
         // Handoff
-        await this.handoffToX(item.file);
+        const mp4File = new File([mp4Blob], item.file.name.replace(/\.[^/.]+$/, "") + ".mp4", { type: 'video/mp4' });
+        await this.handoffToX(mp4File);
+
 
         item.status = 'done';
 
@@ -326,7 +370,15 @@
         return;
       }
 
-      console.log(`${LOG_PREFIX} Handoff: Handing ${file.name} to input found at level ${attempts}`, fileInput);
+      console.log(`${LOG_PREFIX} Handoff: Handing ${file.name} (${file.size} bytes) to input found at level ${attempts}`, fileInput);
+
+      // GUARD: Prevent recursion if we (or X) listen to change elsewhere.
+      // We tag the input momentarily.
+      if (fileInput.dataset.antiaiHandingOff === 'true') {
+        console.warn(`${LOG_PREFIX} Recursion guard hit.`);
+        return;
+      }
+      fileInput.dataset.antiaiHandingOff = 'true';
 
       const dt = new DataTransfer();
       dt.items.add(file);
@@ -334,6 +386,11 @@
 
       const event = new Event('change', { bubbles: true });
       fileInput.dispatchEvent(event);
+
+      // Release guard
+      setTimeout(() => {
+        fileInput.dataset.antiaiHandingOff = 'false';
+      }, 100);
 
       console.log(`${LOG_PREFIX} Handoff complete for ${file.name}`);
     }
