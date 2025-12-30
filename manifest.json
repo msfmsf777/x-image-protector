@@ -1,0 +1,67 @@
+{
+    "manifest_version": 3,
+    "default_locale": "en",
+    "name": "__MSG_appName__",
+    "version": "1.0.0",
+    "description": "__MSG_appDesc__",
+    "permissions": [
+        "storage",
+        "offscreen"
+    ],
+    "host_permissions": [
+        "https://x.com/*"
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "action": {
+        "default_popup": "popup.html",
+        "default_icon": {
+            "16": "assets/icon-128.png",
+            "48": "assets/icon-128.png",
+            "128": "assets/icon-128.png"
+        }
+    },
+    "icons": {
+        "16": "assets/icon-128.png",
+        "48": "assets/icon-128.png",
+        "128": "assets/icon-128.png"
+    },
+    "options_page": "options.html",
+    "sandbox": {
+        "pages": [
+            "assets/sandbox.html"
+        ]
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "https://x.com/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "run_at": "document_idle"
+        }
+    ],
+    "content_security_policy": {
+        "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
+        "sandbox": "sandbox allow-scripts allow-forms allow-popups allow-modals; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:; child-src 'self' blob:;"
+    },
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "shared/*.js",
+                "modules/*.js",
+                "assets/*.png",
+                "assets/*.svg",
+                "assets/ffmpeg/*",
+                "assets/sandbox.html",
+                "assets/sandbox.js"
+            ],
+            "matches": [
+                "https://x.com/*"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title data-i18n="settings">Settings</title>
+    <link rel="stylesheet" href="options.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <img src="assets/icon-128.png" alt="Logo" class="logo">
+            <h1 data-i18n="appName">Anti-AI-X</h1>
+        </header>
+
+        <div class="settings-content">
+
+            <div class="setting-group">
+                <label class="setting-label">
+                    <div class="label-left">
+                        <span data-i18n="scale">Scale</span>
+                        <div class="tooltip">
+                            <span class="info-icon">i</span>
+                            <span class="tooltip-text" data-i18n="tipScale">Scale Tooltip</span>
+                        </div>
+                    </div>
+                    <div class="label-right">
+                        <button class="reset-btn" id="reset-scale" data-i18n="reset">Reset</button>
+                        <span class="value-display" id="scale-val">100%</span>
+                    </div>
+                </label>
+                <input type="range" id="scale-slider" min="50" max="100" step="1" value="100">
+            </div>
+
+            <div class="setting-group">
+                <label class="setting-label">
+                    <div class="label-left">
+                        <span data-i18n="duration">Duration</span>
+                        <div class="tooltip">
+                            <span class="info-icon">i</span>
+                            <span class="tooltip-text" data-i18n="tipDuration">Duration Tooltip</span>
+                        </div>
+                    </div>
+                    <div class="label-right">
+                        <button class="reset-btn" id="reset-duration" data-i18n="reset">Reset</button>
+                        <span class="value-display" id="duration-val">0.5s</span>
+                    </div>
+                </label>
+                <input type="range" id="duration-slider" min="0.5" max="3.0" step="0.1" value="0.5">
+            </div>
+
+            <div class="setting-group checkbox-group">
+                <label class="checkbox-label">
+                    <div class="label-left">
+                        <input type="checkbox" id="limit-toggle">
+                        <span data-i18n="limitMaxSide">Limit Max Side</span>
+                        <div class="tooltip">
+                            <span class="info-icon">i</span>
+                            <span class="tooltip-text" data-i18n="tipLimit">Limit Tooltip</span>
+                        </div>
+                    </div>
+                    <button class="reset-btn" id="reset-limit" data-i18n="reset">Reset</button>
+                </label>
+                <div class="sub-option" id="max-side-container" style="display: none;">
+                    <select id="max-side-select">
+                        <option value="2048">2048px</option>
+                        <option value="1440">1440px</option>
+                        <option value="1080">1080px</option>
+                        <option value="720">720px</option>
+                        <option value="480">480px</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="report-section">
+                <a href="#" class="report-btn" id="btn-report-issue" target="_blank" data-i18n="reportIssue">Report
+                    Issue</a>
+            </div>
+
+        </div>
+
+    </div>
+    <script type="module" src="options.js"></script>
+</body>
+
+</html>
